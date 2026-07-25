@@ -1,0 +1,828 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  color: #111827;
+  background: #f3f4f6;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, select, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+.page { min-height: 100vh; padding: 40px 16px; }
+
+.card,
+.previewPanel {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 30px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 18px 50px rgba(17, 24, 39, 0.08);
+}
+
+.previewPanel { margin-top: 24px; }
+
+.heading,
+.previewHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); line-height: 1.1; }
+.previewHeader h2 { margin: 0; font-size: 26px; }
+
+.subtitle {
+  max-width: 680px;
+  margin: 14px 0 0;
+  color: #6b7280;
+  line-height: 1.65;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 1px solid #111827;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.platformSelector {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: #f9fafb;
+}
+
+.platformSelector > span {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.platformOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.platformOptions button {
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #ffffff;
+  font-weight: 800;
+}
+
+.platformOptions .selectedPlatform {
+  border-color: #111827;
+  background: #111827;
+  color: #ffffff;
+}
+
+.uploadBox {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  margin-top: 18px;
+  padding: 28px;
+  border: 2px dashed #9ca3af;
+  border-radius: 16px;
+  background: #f9fafb;
+  text-align: center;
+  cursor: pointer;
+}
+
+.uploadBox:hover { border-color: #111827; }
+.uploadBox input { display: none; }
+.uploadTitle { font-size: 20px; font-weight: 800; }
+.uploadHint { margin-top: 8px; color: #6b7280; font-size: 14px; }
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.controlsGrid label {
+  display: grid;
+  gap: 8px;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+select, .colorInput {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.colorInput { padding: 5px; }
+
+.selectionSummary,
+.message {
+  margin-top: 18px;
+  padding: 13px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 14px;
+}
+
+.selectionSummary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.actionRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.secondaryButton,
+.primaryButton,
+.previewButton,
+.closeButton {
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+.secondaryButton,
+.closeButton {
+  padding: 12px 18px;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+}
+
+.buttonGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.primaryButton,
+.previewButton {
+  width: 100%;
+  padding: 15px 20px;
+  font-size: 16px;
+}
+
+.primaryButton {
+  border: 1px solid #111827;
+  background: #111827;
+  color: #ffffff;
+}
+
+.previewButton {
+  border: 1px solid #111827;
+  background: #ffffff;
+  color: #111827;
+}
+
+.fileSection { margin-top: 26px; }
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.sectionTitle h2 { margin: 0; font-size: 18px; }
+.sectionTitle span { color: #6b7280; font-size: 13px; font-weight: 700; }
+
+.fileGrid { display: grid; gap: 10px; }
+
+.fileCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.fileCard p { margin: 5px 0 0; color: #6b7280; font-size: 13px; }
+.fileCard button { border: 0; background: transparent; color: #b91c1c; font-weight: 800; }
+
+.progressWrap { margin-top: 22px; }
+.progressText { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; }
+.progressBar { height: 10px; overflow: hidden; border-radius: 999px; background: #e5e7eb; }
+.progressBar div { height: 100%; border-radius: inherit; background: #111827; transition: width .2s ease; }
+
+.categoryTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.categoryTabs button {
+  padding: 10px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #374151;
+  font-weight: 800;
+}
+
+.categoryTabs .activeTab {
+  border-color: #111827;
+  background: #111827;
+  color: #ffffff;
+}
+
+.previewGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.previewCard {
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.previewImageWrap {
+  display: grid;
+  place-items: center;
+  height: 380px;
+  padding: 14px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.previewImageWrap img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 10px 25px rgba(17, 24, 39, .12);
+}
+
+.previewMeta {
+  display: grid;
+  gap: 5px;
+  padding: 14px;
+}
+
+.previewMeta span {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .previewGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controlsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .card, .previewPanel { padding: 20px; }
+  .heading, .previewHeader, .selectionSummary { flex-direction: column; }
+  .controlsGrid, .buttonGrid, .previewGrid, .platformOptions { grid-template-columns: 1fr; }
+  .closeButton { width: 100%; }
+}
+
+
+.app {
+  min-height: 100vh;
+  background: #f3f4f6;
+  color: #111827;
+  transition: background .2s ease, color .2s ease;
+}
+
+.appDark {
+  background: #101214;
+  color: #f3f4f6;
+}
+
+.mainNav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px max(18px, calc((100vw - 1100px) / 2));
+  border-bottom: 1px solid rgba(120,120,120,.22);
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(18px);
+}
+
+.projectBrand {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.mainNav nav {
+  display: flex;
+  gap: 8px;
+}
+
+.mainNavActions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mainNav nav button {
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 800;
+}
+
+.mainNav nav .mainNavActive {
+  border-color: currentColor;
+}
+
+.themeToggle {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border: 1px solid #d1d5db;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111827;
+  box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+}
+
+.themeToggle:hover {
+  border-color: #111827;
+}
+
+.themeToggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.themeToggle svg circle {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+.appDark .mainNav {
+  border-color: rgba(255, 255, 255, .12);
+  background: rgba(16, 18, 20, .92);
+}
+
+.appDark .mainNav nav .mainNavActive {
+  border-color: #7dd3fc;
+  color: #e0f2fe;
+}
+
+.appDark .themeToggle {
+  border-color: #334155;
+  background: #1f2933;
+  color: #f8fafc;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+}
+
+.appDark .themeToggle:hover {
+  border-color: #7dd3fc;
+}
+
+.iconPage {
+  min-height: calc(100vh - 68px);
+  padding: 40px 16px 72px;
+}
+
+.iconHero {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 30px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 18px 50px rgba(17, 24, 39, 0.08);
+}
+
+.iconEyebrow {
+  margin: 0 0 8px;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.iconHero h1 {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 44px);
+  line-height: 1.1;
+}
+
+.iconHero > p:last-child {
+  max-width: 680px;
+  margin: 14px 0 0;
+  color: #6b7280;
+  line-height: 1.65;
+}
+
+.iconSummary {
+  width: min(1100px, 100%);
+  display: grid;
+  grid-template-columns: .95fr 1.35fr;
+  gap: 18px;
+  margin: 24px auto 0;
+}
+
+.iconCards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.iconCards article,
+.iconTree {
+  padding: 18px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.iconCards article {
+  display: grid;
+  align-content: center;
+  min-height: 98px;
+  gap: 8px;
+}
+
+.iconCards span,
+.iconTree span {
+  color: #6b7280;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.iconTree {
+  display: grid;
+  gap: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.iconTree b { color: #111827; }
+
+.iconTool {
+  width: min(1100px, 100%);
+  margin: 24px auto 0;
+  padding: 30px;
+  border: 1px solid #d1d5db;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 18px 50px rgba(17, 24, 39, 0.08);
+}
+
+.iconDrop {
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  padding: 28px;
+  border: 2px dashed #9ca3af;
+  border-radius: 16px;
+  background: #f9fafb;
+  text-align: center;
+  cursor: pointer;
+}
+
+.iconDrop:hover { border-color: #111827; }
+.iconDrop input { display: none; }
+.iconDrop > strong { margin-top: 17px; font-size: 18px; }
+
+.iconDrop > span {
+  margin-top: 10px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.uploadIcon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid #d1d5db;
+  background: #ffffff;
+  color: #111827;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.uploadedIcon {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+}
+
+.uploadedIcon img {
+  width: 136px;
+  height: 136px;
+  object-fit: contain;
+  border-radius: 28px;
+  box-shadow: 0 18px 45px rgba(17, 24, 39, 0.16);
+}
+
+.uploadedIcon span {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.platformRow {
+  margin: 18px 0 0;
+  padding: 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 14px;
+  background: #f9fafb;
+}
+
+.platformRow > span {
+  display: block;
+  margin-bottom: 10px;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.platformButtons {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.platformButtons button {
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+  font-weight: 800;
+}
+
+.platformButtons .selectedIconPlatform {
+  border-color: #111827;
+  background: #111827;
+  color: #ffffff;
+}
+
+.iconOptionRow {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  align-items: end;
+  gap: 18px;
+  margin: 16px 0;
+}
+
+.iconOptionRow label {
+  display: grid;
+  gap: 7px;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.iconOptionRow select {
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+}
+
+.iconOptionRow p {
+  margin: 0 0 11px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.iconDownloadButton {
+  width: 100%;
+  padding: 15px 20px;
+  border: 1px solid #111827;
+  border-radius: 10px;
+  background: #111827;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.iconMessage {
+  margin: 18px 0 0;
+  padding: 13px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 14px;
+}
+
+.appDark .card,
+.appDark .previewPanel,
+.appDark .iconHero,
+.appDark .iconCards article,
+.appDark .iconTree,
+.appDark .iconTool,
+.appDark .previewCard {
+  border-color: #334155;
+  background: #181b20;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .24);
+}
+
+.appDark .eyebrow,
+.appDark .iconEyebrow {
+  color: #93c5fd;
+}
+
+.appDark .subtitle,
+.appDark .uploadHint,
+.appDark .iconHero > p:last-child,
+.appDark .iconCards span,
+.appDark .iconTree span,
+.appDark .iconDrop > span,
+.appDark .uploadedIcon span,
+.appDark .iconOptionRow p,
+.appDark .previewMeta span,
+.appDark .sectionTitle span,
+.appDark .fileCard p,
+.appDark .appleFormatNotice span {
+  color: #a8b3c2;
+}
+
+.appDark .badge,
+.appDark .platformSelector,
+.appDark .uploadBox,
+.appDark .selectionSummary,
+.appDark .message,
+.appDark .fileCard,
+.appDark .previewImageWrap,
+.appDark .categoryTabs,
+.appDark .iconDrop,
+.appDark .platformRow,
+.appDark .appleFormatNotice,
+.appDark .iconMessage {
+  border-color: #334155;
+  background: #111418;
+  color: #e5e7eb;
+}
+
+.appDark .platformOptions button,
+.appDark .secondaryButton,
+.appDark .closeButton,
+.appDark .previewButton,
+.appDark .categoryTabs button,
+.appDark .platformButtons button,
+.appDark select,
+.appDark .colorInput,
+.appDark .uploadIcon {
+  border-color: #334155;
+  background: #181b20;
+  color: #f3f4f6;
+}
+
+.appDark .uploadBox:hover,
+.appDark .iconDrop:hover,
+.appDark .themeToggle:hover {
+  border-color: #7dd3fc;
+}
+
+.appDark .platformOptions .selectedPlatform,
+.appDark .primaryButton,
+.appDark .categoryTabs .activeTab,
+.appDark .platformButtons .selectedIconPlatform,
+.appDark .iconDownloadButton {
+  border-color: #7dd3fc;
+  background: #0e7490;
+  color: #ffffff;
+}
+
+.appDark .previewButton {
+  color: #e0f2fe;
+}
+
+.appDark .progressBar {
+  background: #27313d;
+}
+
+.appDark .progressBar div {
+  background: #38bdf8;
+}
+
+.appDark .previewImageWrap img {
+  border-color: #334155;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, .28);
+}
+
+.appDark .iconTree b,
+.appDark .appleFormatNotice strong {
+  color: #f3f4f6;
+}
+
+@media (max-width: 760px) {
+  .mainNav {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mainNavActions {
+    width: 100%;
+  }
+
+  .mainNav nav {
+    flex: 1;
+    overflow-x: auto;
+  }
+
+  .iconSummary {
+    grid-template-columns: 1fr;
+  }
+
+  .platformButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .platformRow {
+    margin-top: 18px;
+  }
+
+  .iconOptionRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .iconCards {
+    grid-template-columns: 1fr;
+  }
+
+  .platformButtons {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.appleFormatNotice {
+  display: grid;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 13px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #f9fafb;
+}
+
+.appleFormatNotice strong {
+  color: #111827;
+}
+
+.appleFormatNotice span {
+  color: #6b7280;
+  font-size: 13px;
+  line-height: 1.5;
+}
