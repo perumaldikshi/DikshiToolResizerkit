@@ -1,4 +1,4 @@
-export const PLATFORMS = ["Apple", "Android", "Web / PWA"];
+export const PLATFORMS = ["Apple", "Android"];
 
 export const APPLE_ICON_SIZE = 1024;
 export const WATCH_ICON_COMPOSER_SIZE = 1088;
@@ -72,15 +72,5 @@ export const ANDROID_EXPORT_FILE_COUNT =
   ANDROID_LEGACY_SPECS.length * 2 +
   ANDROID_ADAPTIVE_SPECS.length * 2 +
   6;
-
-export const WEB_ICON_SPECS = [
-  ["favicon-16x16.png", 16],
-  ["favicon-32x32.png", 32],
-  ["apple-touch-icon.png", 180],
-  ["icon-192.png", 192],
-  ["icon-512.png", 512]
-];
-
-export const WEB_EXPORT_FILE_COUNT = WEB_ICON_SPECS.length + 1;
 
 export const COMMON_EXPORT_FILE_COUNT = 2;

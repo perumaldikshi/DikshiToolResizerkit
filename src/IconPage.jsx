@@ -13,9 +13,7 @@ import {
   IOS_IPADOS_ICON_SPECS,
   MACOS_ICON_SPECS,
   PLATFORMS,
-  WATCH_ICON_COMPOSER_SIZE,
-  WEB_EXPORT_FILE_COUNT,
-  WEB_ICON_SPECS
+  WATCH_ICON_COMPOSER_SIZE
 } from "./iconSpecs";
 import { createIconPng, loadImage } from "./imageUtils";
 
@@ -34,12 +32,6 @@ const PREVIEW_SPECS = {
     ["Adaptive xxxhdpi", 432, "androidCircle"],
     ["Legacy xxxhdpi", 192, "androidSquircle"],
     ["Legacy mdpi", 48, "androidCircle"]
-  ],
-  "Web / PWA": [
-    ["PWA large", 512, "web"],
-    ["PWA standard", 192, "web"],
-    ["Apple touch", 180, "apple"],
-    ["Favicon", 32, "web"]
   ]
 };
 
@@ -47,7 +39,7 @@ function createIosContents() {
   return JSON.stringify(
     {
       images: IOS_IPADOS_ICON_SPECS.map(spec => ({
-        filename: spec.name,
+        filename: `apple-ios-${spec.name}`,
         idiom: spec.idiom,
         scale: spec.scale,
         size: spec.size
@@ -64,7 +56,7 @@ function createWatchContents() {
     {
       images: [
         {
-          filename: "AppIcon-Watch-1024.png",
+          filename: "apple-watchos-AppIcon-1024.png",
           idiom: "universal",
           platform: "watchos",
           size: "1024x1024"
@@ -81,7 +73,7 @@ function createMacContents() {
   return JSON.stringify(
     {
       images: MACOS_ICON_SPECS.map(spec => ({
-        filename: spec.name,
+        filename: `apple-macos-${spec.name}`,
         idiom: "mac",
         scale: spec.scale,
         size: `${spec.size}x${spec.size}`
@@ -118,42 +110,23 @@ function createAndroidManifestSnippet() {
 `;
 }
 
-function createWebManifest(backgroundColor) {
-  return JSON.stringify(
-    {
-      name: "App",
-      short_name: "App",
-      icons: [
-        { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
-        { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
-      ],
-      theme_color: backgroundColor,
-      background_color: backgroundColor,
-      display: "standalone"
-    },
-    null,
-    2
-  );
-}
-
 const APPLE_README = `Apple all-device icon export
 
-iOS-iPadOS, macOS, and watchOS contain ready-to-copy Xcode asset catalogs.
-Copy the required Assets.xcassets folder into the matching target and set the
-App Icons Source build setting to AppIcon.
+iOS-iPadOS, macOS, and watchOS use unique flat filenames. To create an Xcode
+asset catalog, put each platform's PNG files and matching Contents.json inside
+an AppIcon.appiconset folder, then add it to Assets.xcassets.
 
-IconComposer-Artwork contains flattened source artwork. Import those PNG files
-into Apple's Icon Composer on macOS to create a real layered AppIcon.icon file.
+The apple-iconcomposer PNG files are flattened source artwork. Import them into
+Apple's Icon Composer on macOS to create a real layered AppIcon.icon file.
 A browser cannot create Apple's proprietary layered .icon document directly.
 `;
 
 const ANDROID_README = `Android all-device launcher icon export
 
-Copy app/src/main/res into your Android app. Adaptive icons use 108dp layers
-and include a monochrome layer for themed launchers. Artwork padding matches
-the value selected in the editor. Legacy mipmap PNGs support devices below
-Android 8. Both standard and round launchers are included. Copy the two icon
-attributes from AndroidManifest-snippet.xml into your application element.
+Files are prefixed with their Android resource folder, for example
+android-mipmap-mdpi-. Move each file into the matching res/mipmap-* directory
+and remove the prefix from its filename. Adaptive icons include a monochrome
+layer for themed launchers. Both standard and round launchers are included.
 
 Use google-play-icon-512.png only for the Google Play store listing.
 `;
@@ -175,6 +148,14 @@ async function validateGeneratedPackage(zip, pngAssets, expectedFilesBeforeManif
     throw new Error(
       `Package validation failed: expected ${expectedFilesBeforeManifest} files, found ${files.length}.`
     );
+  }
+
+  const nestedFile = files.find(entry => {
+    if (!entry.name.startsWith("AppIcons/")) return true;
+    return entry.name.slice("AppIcons/".length).includes("/");
+  });
+  if (nestedFile) {
+    throw new Error(`Flat package validation failed for ${nestedFile.name}.`);
   }
 
   const seen = new Set();
@@ -208,6 +189,7 @@ async function validateGeneratedPackage(zip, pngAssets, expectedFilesBeforeManif
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
     validated: true,
+    layout: "single-folder-flat",
     fileCount: expectedFilesBeforeManifest + 1,
     pngAssets: pngAssets.map(({ path, width, height, blob }) => ({
       path,
@@ -244,7 +226,6 @@ export default function IconPage() {
     let count = COMMON_EXPORT_FILE_COUNT;
     if (selected.has("Apple")) count += APPLE_EXPORT_FILE_COUNT;
     if (selected.has("Android")) count += ANDROID_EXPORT_FILE_COUNT;
-    if (selected.has("Web / PWA")) count += WEB_EXPORT_FILE_COUNT;
     return count;
   }, [selected]);
 
@@ -257,7 +238,6 @@ export default function IconPage() {
       count += ANDROID_LEGACY_SPECS.length * 2 +
         ANDROID_ADAPTIVE_SPECS.length * 2 + 1;
     }
-    if (selected.has("Web / PWA")) count += WEB_ICON_SPECS.length;
     return count;
   }, [selected]);
 
@@ -357,63 +337,57 @@ export default function IconPage() {
       };
 
       if (selected.has("Apple")) {
-        const iosRoot =
-          "AppIcons/Apple/iOS-iPadOS/Assets.xcassets/AppIcon.appiconset";
         for (const spec of IOS_IPADOS_ICON_SPECS) {
           await addPng(
-            `${iosRoot}/${spec.name}`,
+            `AppIcons/apple-ios-${spec.name}`,
             spec.pixels,
             spec.pixels
           );
         }
-        zip.file(`${iosRoot}/Contents.json`, createIosContents());
+        zip.file("AppIcons/apple-ios-Contents.json", createIosContents());
 
-        const macRoot =
-          "AppIcons/Apple/macOS/Assets.xcassets/AppIcon.appiconset";
         for (const spec of MACOS_ICON_SPECS) {
           await addPng(
-            `${macRoot}/${spec.name}`,
+            `AppIcons/apple-macos-${spec.name}`,
             spec.pixels,
             spec.pixels
           );
         }
-        zip.file(`${macRoot}/Contents.json`, createMacContents());
+        zip.file("AppIcons/apple-macos-Contents.json", createMacContents());
 
-        const watchRoot =
-          "AppIcons/Apple/watchOS/Assets.xcassets/AppIcon.appiconset";
         await addPng(
-          `${watchRoot}/AppIcon-Watch-1024.png`,
+          "AppIcons/apple-watchos-AppIcon-1024.png",
           APPLE_ICON_SIZE,
           APPLE_ICON_SIZE
         );
-        zip.file(`${watchRoot}/Contents.json`, createWatchContents());
+        zip.file("AppIcons/apple-watchos-Contents.json", createWatchContents());
 
         await addPng(
-          "AppIcons/Apple/IconComposer-Artwork/Shared-1024.png",
+          "AppIcons/apple-iconcomposer-Shared-1024.png",
           APPLE_ICON_SIZE,
           APPLE_ICON_SIZE
         );
         await addPng(
-          "AppIcons/Apple/IconComposer-Artwork/Watch-1088.png",
+          "AppIcons/apple-iconcomposer-Watch-1088.png",
           WATCH_ICON_COMPOSER_SIZE,
           WATCH_ICON_COMPOSER_SIZE
         );
         zip.file(
-          "AppIcons/Apple/IconComposer-Artwork/README.txt",
+          "AppIcons/apple-iconcomposer-README.txt",
           "Import these flattened PNG files into Apple Icon Composer on macOS.\n"
         );
-        zip.file("AppIcons/Apple/README.txt", APPLE_README);
+        zip.file("AppIcons/apple-README.txt", APPLE_README);
       }
 
       if (selected.has("Android")) {
         for (const [folder, pixels] of ANDROID_LEGACY_SPECS) {
           await addPng(
-            `AppIcons/Android/app/src/main/res/${folder}/ic_launcher.png`,
+            `AppIcons/android-${folder}-ic_launcher.png`,
             pixels,
             pixels
           );
           await addPng(
-            `AppIcons/Android/app/src/main/res/${folder}/ic_launcher_round.png`,
+            `AppIcons/android-${folder}-ic_launcher_round.png`,
             pixels,
             pixels,
             padding,
@@ -423,14 +397,14 @@ export default function IconPage() {
 
         for (const [folder, pixels] of ANDROID_ADAPTIVE_SPECS) {
           await addPng(
-            `AppIcons/Android/app/src/main/res/${folder}/ic_launcher_foreground.png`,
+            `AppIcons/android-${folder}-ic_launcher_foreground.png`,
             pixels,
             pixels,
             padding,
             { backgroundColor: null }
           );
           await addPng(
-            `AppIcons/Android/app/src/main/res/${folder}/ic_launcher_monochrome.png`,
+            `AppIcons/android-${folder}-ic_launcher_monochrome.png`,
             pixels,
             pixels,
             padding,
@@ -438,22 +412,21 @@ export default function IconPage() {
           );
         }
 
-        const androidRoot = "AppIcons/Android/app/src/main/res";
         zip.file(
-          `${androidRoot}/drawable/ic_launcher_background.xml`,
+          "AppIcons/android-drawable-ic_launcher_background.xml",
           createAndroidBackground(backgroundColor)
         );
         zip.file(
-          `${androidRoot}/mipmap-anydpi-v26/ic_launcher.xml`,
+          "AppIcons/android-mipmap-anydpi-v26-ic_launcher.xml",
           createAdaptiveIconXml()
         );
         zip.file(
-          `${androidRoot}/mipmap-anydpi-v26/ic_launcher_round.xml`,
+          "AppIcons/android-mipmap-anydpi-v26-ic_launcher_round.xml",
           createAdaptiveIconXml()
         );
 
         const playIcon = await addPng(
-          "AppIcons/Android/google-play-icon-512.png",
+          "AppIcons/android-google-play-icon-512.png",
           GOOGLE_PLAY_ICON_SIZE,
           GOOGLE_PLAY_ICON_SIZE,
           padding,
@@ -465,24 +438,10 @@ export default function IconPage() {
           );
         }
         zip.file(
-          "AppIcons/Android/AndroidManifest-snippet.xml",
+          "AppIcons/android-AndroidManifest-snippet.xml",
           createAndroidManifestSnippet()
         );
-        zip.file("AppIcons/Android/README.txt", ANDROID_README);
-      }
-
-      if (selected.has("Web / PWA")) {
-        for (const [name, pixels] of WEB_ICON_SPECS) {
-          await addPng(
-            `AppIcons/Web/${name}`,
-            pixels,
-            pixels
-          );
-        }
-        zip.file(
-          "AppIcons/Web/manifest.webmanifest",
-          createWebManifest(backgroundColor)
-        );
+        zip.file("AppIcons/android-README.txt", ANDROID_README);
       }
 
       await addPng(
@@ -492,7 +451,7 @@ export default function IconPage() {
         0
       );
 
-      setMessage("Validating folders, files, and PNG dimensions...");
+      setMessage("Validating one-folder layout, files, and PNG dimensions...");
       const packageManifest = await validateGeneratedPackage(
         zip,
         pngAssets,
@@ -512,7 +471,7 @@ export default function IconPage() {
       const suffix = [...selected]
         .map(name => name.replace(/[^a-z0-9]+/gi, ""))
         .join("_");
-      saveAs(output, `AppIcons_${suffix}_AllDevices.zip`);
+      saveAs(output, `AppIcons_${suffix}_OneFolder.zip`);
       setProgress(100);
       setMessage(`${fileCount} files downloaded successfully.`);
     } catch (error) {
@@ -549,12 +508,12 @@ export default function IconPage() {
           <p className="iconEyebrow">PRIVATE, IN-BROWSER ICON STUDIO</p>
           <h1>One source. Every app icon.</h1>
           <p>
-            Crop, position, preview, and export production-ready Apple, Android,
-            and Web/PWA icon packages without uploading your artwork to a server.
+            Crop, position, preview, and export production-ready Apple and
+            Android icon packages without uploading your artwork to a server.
           </p>
         </div>
         <div className="studioStats">
-          <span><strong>3</strong> platforms</span>
+          <span><strong>{PLATFORMS.length}</strong> platforms</span>
           <span><strong>{fileCount}</strong> files</span>
           <span><strong>0</strong> server uploads</span>
         </div>
@@ -600,7 +559,7 @@ export default function IconPage() {
                 <span className="stepPill">01</span>
                 <h2>Choose exports</h2>
               </div>
-              <small>{fileCount} organized files</small>
+              <small>{fileCount} flat files · one folder</small>
             </div>
             <div className="platformButtons studioPlatformButtons">
               {PLATFORMS.map(platform => (
@@ -756,7 +715,7 @@ export default function IconPage() {
       <section className="downloadDock">
         <div>
           <strong>{file ? `${fileCount} files ready` : "Upload an icon to begin"}</strong>
-          <span>Apple asset catalogs · Android Studio resources · Web manifest</span>
+          <span>One AppIcons folder · no nested folders · unique filenames</span>
         </div>
         <button
           type="button"

@@ -9,65 +9,40 @@ The icon generator provides a MakeAppIcon-style workflow with an original interf
 - Drag-and-drop or browse for PNG, JPG, or WebP artwork up to 20 MB.
 - Live Apple, Android, and Watch previews.
 - Crop/fit mode, background color, padding, zoom, and X/Y position controls.
-- Apple, Android, and Web/PWA targets can be selected independently.
-- One-click organized ZIP download with progress and validation.
+- Apple and Android targets can be selected independently.
+- One-click single-folder ZIP download with progress and validation.
 
-Selecting every target creates 70 validated files, including the normalized source icon and a machine-readable package manifest.
+Selecting every target creates 64 validated files, including the normalized source icon and a machine-readable package manifest.
 
-### Apple output
-
-```text
-AppIcons/Apple/
-  iOS-iPadOS/Assets.xcassets/AppIcon.appiconset/
-    18 iPhone, iPad, and App Store PNG slots
-    Contents.json
-  macOS/Assets.xcassets/AppIcon.appiconset/
-    10 required bitmap slots from 16px to 1024px
-    Contents.json
-  watchOS/Assets.xcassets/AppIcon.appiconset/
-    AppIcon-Watch-1024.png
-    Contents.json
-  IconComposer-Artwork/
-    Shared-1024.png
-    Watch-1088.png
-    README.txt
-  README.txt
-```
-
-The ZIP includes ready-to-copy Xcode asset catalogs, a 1024 x 1024 shared Apple source, and a 1088 x 1088 Apple Watch Icon Composer artwork source. A real layered `.icon` document must be saved using Apple's Icon Composer on macOS.
-
-### Android output
+### Single-folder output
 
 ```text
-AppIcons/Android/
-  app/src/main/res/
-    drawable/ic_launcher_background.xml
-    mipmap-anydpi-v26/
-      ic_launcher.xml
-      ic_launcher_round.xml
-    mipmap-mdpi/ through mipmap-xxxhdpi/
-      ic_launcher.png
-      ic_launcher_round.png
-      ic_launcher_foreground.png
-      ic_launcher_monochrome.png
-  AndroidManifest-snippet.xml
-  google-play-icon-512.png
-  README.txt
+AppIcons/
+  apple-ios-Icon-iPhone-60@3x.png
+  apple-ios-Icon-iPad-83.5@2x.png
+  apple-ios-Icon-AppStore-1024.png
+  apple-ios-Contents.json
+  apple-macos-icon_16x16.png
+  apple-macos-icon_512x512@2x.png
+  apple-macos-Contents.json
+  apple-watchos-AppIcon-1024.png
+  apple-watchos-Contents.json
+  apple-iconcomposer-Shared-1024.png
+  apple-iconcomposer-Watch-1088.png
+  android-mipmap-mdpi-ic_launcher.png
+  android-mipmap-xxxhdpi-ic_launcher_foreground.png
+  android-mipmap-anydpi-v26-ic_launcher.xml
+  android-google-play-icon-512.png
+  source-icon-1024.png
+  package-manifest.json
+  ...all remaining files at this same level
 ```
 
-Adaptive foreground and monochrome layers use the standard 108dp canvas. Their artwork padding follows the editor value, so the preview and downloaded resources stay visually consistent. Legacy launcher PNGs are included as compatibility fallbacks. The 512 x 512 Google Play icon is checked against the 1 MB limit.
+The ZIP contains only one `AppIcons` folder. It has no Apple, Android, Web, device, density, or asset-catalog subfolders. Platform and destination information is included in each unique filename.
 
-### Web/PWA output
+Apple files include all iPhone, iPad, macOS, watchOS, and Icon Composer artwork sizes. A real layered `.icon` document must be saved using Apple's Icon Composer on macOS.
 
-```text
-AppIcons/Web/
-  favicon-16x16.png
-  favicon-32x32.png
-  apple-touch-icon.png
-  icon-192.png
-  icon-512.png
-  manifest.webmanifest
-```
+Android files include the destination density in the filename. Adaptive foreground, monochrome, standard, and round launcher files are included. The 512 x 512 Google Play icon is checked against the 1 MB limit.
 
 Before download, the generator checks every PNG signature and exact pixel dimension, parses all generated JSON and XML, verifies the final file count, and writes the result to `AppIcons/package-manifest.json`.
 
