@@ -158,6 +158,23 @@ select, .colorInput {
   gap: 16px;
 }
 
+.appleScreenshotNotice {
+  display: grid;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 13px 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 14px;
+}
+
+.appleScreenshotNotice small {
+  color: #475569;
+  line-height: 1.45;
+}
+
 .actionRow {
   display: flex;
   justify-content: flex-end;
@@ -592,7 +609,7 @@ select, .colorInput {
 
 .platformButtons {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -613,7 +630,7 @@ select, .colorInput {
 
 .iconOptionRow {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: 18px;
   margin: 16px 0;
@@ -637,6 +654,7 @@ select, .colorInput {
 }
 
 .iconOptionRow p {
+  grid-column: 1 / -1;
   margin: 0 0 11px;
   color: #6b7280;
   font-size: 14px;
@@ -710,6 +728,16 @@ select, .colorInput {
   border-color: #334155;
   background: #111418;
   color: #e5e7eb;
+}
+
+.appDark .appleScreenshotNotice {
+  border-color: #1e3a5f;
+  background: #101c2c;
+  color: #dbeafe;
+}
+
+.appDark .appleScreenshotNotice small {
+  color: #a8b3c2;
 }
 
 .appDark .platformOptions button,
@@ -825,4 +853,467 @@ select, .colorInput {
   color: #6b7280;
   font-size: 13px;
   line-height: 1.5;
+}
+
+/* App icon studio */
+.iconStudioPage {
+  --studio-accent: #6d5dfc;
+  --studio-accent-dark: #4f46e5;
+  --studio-ink: #111827;
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding-inline: 0;
+}
+
+.iconStudioHero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 38px;
+  overflow: hidden;
+  border: 1px solid #dbe1ea;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(109, 93, 252, .2), transparent 32%),
+    linear-gradient(135deg, #ffffff 0%, #f4f7ff 100%);
+  box-shadow: 0 24px 70px rgba(23, 31, 58, .1);
+}
+
+.iconStudioHero h1 {
+  max-width: 690px;
+  font-size: clamp(36px, 6vw, 68px);
+  letter-spacing: -.05em;
+}
+
+.iconStudioHero p:last-child {
+  max-width: 720px;
+  margin: 18px 0 0;
+  color: #5b6474;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+.studioStats {
+  display: grid;
+  flex: 0 0 210px;
+  gap: 8px;
+}
+
+.studioStats span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 11px 14px;
+  border: 1px solid rgba(109, 93, 252, .18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .74);
+  color: #596174;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.studioStats strong { color: #312e81; font-size: 20px; }
+
+.iconStudio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(310px, .75fr);
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.studioMainColumn,
+.livePreviewPanel,
+.iconSizePreview,
+.downloadDock {
+  border: 1px solid #dbe1ea;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 16px 44px rgba(23, 31, 58, .07);
+}
+
+.studioMainColumn { padding: 24px; }
+
+.studioDrop {
+  min-height: 210px;
+  margin: 0;
+  border-color: #b9b4ff;
+  background: linear-gradient(145deg, #f8f7ff, #f4f8ff);
+}
+
+.studioDrop:hover { border-color: var(--studio-accent); }
+.studioDrop.hasIcon { min-height: 150px; }
+
+.studioUploadedIcon {
+  width: 100%;
+  grid-template-columns: auto 1fr;
+  place-items: center start;
+  text-align: left;
+}
+
+.studioUploadedIcon > div:last-child {
+  display: grid;
+  gap: 7px;
+}
+
+.studioUploadedIcon .generatedIconVisual {
+  width: 104px;
+  height: 104px;
+}
+
+.studioSection {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid #e5e9f0;
+}
+
+.studioSectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.studioSectionHeading > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.studioSectionHeading h2 { margin: 0; font-size: 19px; }
+.studioSectionHeading small { color: #6b7280; line-height: 1.5; }
+
+.stepPill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #ebe9ff;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.studioPlatformButtons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.studioPlatformButtons button {
+  display: grid;
+  gap: 4px;
+  min-height: 68px;
+  text-align: left;
+}
+
+.studioPlatformButtons button span {
+  color: #8a94a6;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.studioPlatformButtons .selectedIconPlatform span { color: #dddafe; }
+
+.editorControlGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.editorControlGrid label {
+  display: grid;
+  gap: 8px;
+  color: #394255;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.editorControlGrid select,
+.colorControl {
+  min-height: 45px;
+  border: 1px solid #d8dee8;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.colorControl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px 5px 5px;
+}
+
+.colorControl input {
+  width: 40px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.colorControl code { color: #5b6474; font-size: 12px; }
+
+.rangeControl > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rangeControl b { color: var(--studio-accent-dark); }
+
+.rangeControl input {
+  width: 100%;
+  accent-color: var(--studio-accent);
+}
+
+.textButton {
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--studio-accent-dark);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.livePreviewPanel {
+  position: sticky;
+  top: 92px;
+  align-self: start;
+  padding: 24px;
+}
+
+.devicePreviewStage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background:
+    linear-gradient(rgba(255,255,255,.82), rgba(255,255,255,.82)),
+    repeating-linear-gradient(45deg, #e8ebf1 0 8px, #f5f6f9 8px 16px);
+}
+
+.phonePreview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  padding: 40px 16px 24px;
+  border: 6px solid #1d2330;
+  background: linear-gradient(160deg, #e6ebff, #fafbff 52%, #e8f7ff);
+  box-shadow: inset 0 0 0 2px #596174, 0 14px 25px rgba(23,31,58,.16);
+}
+
+.iosPhone { border-radius: 28px; }
+.androidPhone { border-radius: 20px; }
+.phoneNotch {
+  position: absolute;
+  top: 10px;
+  width: 44px;
+  height: 12px;
+  border-radius: 999px;
+  background: #1d2330;
+}
+
+.phonePreview .generatedIconVisual { width: 66px; height: 66px; }
+.phonePreview b { margin-top: 10px; font-size: 12px; }
+.phonePreview small { color: #697386; font-size: 10px; }
+
+.watchPreview {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  border: 5px solid #303746;
+  border-radius: 24px;
+  background: #111827;
+  color: #ffffff;
+}
+
+.watchPreview .generatedIconVisual { width: 56px; height: 56px; }
+
+.generatedIconVisual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  box-shadow: 0 9px 22px rgba(19, 27, 48, .18);
+}
+
+.generatedIconVisual img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  transform-origin: center;
+}
+
+.generatedIconVisual.apple,
+.generatedIconVisual.mac { border-radius: 22%; }
+.generatedIconVisual.watch,
+.generatedIconVisual.androidCircle { border-radius: 50%; }
+.generatedIconVisual.androidSquircle { border-radius: 28%; }
+.generatedIconVisual.web { border-radius: 12%; }
+
+.privacyNote {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 13px 14px;
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  background: #f0fdf4;
+  color: #166534;
+}
+
+.privacyNote span { font-size: 12px; }
+
+.iconSizePreview {
+  margin-top: 22px;
+  padding: 26px;
+}
+
+.sizePreviewTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.sizePreviewTabs button {
+  padding: 9px 14px;
+  border: 1px solid #dbe1ea;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #5b6474;
+  font-weight: 800;
+}
+
+.sizePreviewTabs button.active {
+  border-color: var(--studio-accent);
+  background: var(--studio-accent);
+  color: #ffffff;
+}
+
+.sizePreviewGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sizePreviewGrid article {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  padding: 18px 12px;
+  border: 1px solid #e2e7ef;
+  border-radius: 16px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.sizePreviewGrid article strong { margin-top: 14px; font-size: 13px; }
+.sizePreviewGrid article span { margin-top: 4px; color: #7b8495; font-size: 11px; }
+
+.downloadDock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 22px;
+  padding: 20px 24px;
+}
+
+.downloadDock > div { display: grid; gap: 5px; }
+.downloadDock span { color: #6b7280; font-size: 13px; }
+.downloadDock .iconDownloadButton { width: min(330px, 100%); }
+
+.iconProgress {
+  height: 8px;
+  margin: 12px 4px 0;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e1e5ec;
+}
+
+.iconProgress > div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6d5dfc, #25a7e8);
+  transition: width .2s ease;
+}
+
+.studioMessage { width: 100%; margin-bottom: 0; }
+
+.appDark .iconStudioHero,
+.appDark .studioMainColumn,
+.appDark .livePreviewPanel,
+.appDark .iconSizePreview,
+.appDark .downloadDock {
+  border-color: #334155;
+  background: #181b20;
+  color: #f3f4f6;
+  box-shadow: 0 20px 55px rgba(0,0,0,.24);
+}
+
+.appDark .iconStudioHero {
+  background:
+    radial-gradient(circle at 90% 10%, rgba(109, 93, 252, .28), transparent 34%),
+    #181b20;
+}
+
+.appDark .iconStudioHero p:last-child,
+.appDark .downloadDock span,
+.appDark .studioSectionHeading small { color: #a8b3c2; }
+.appDark .studioStats span { border-color: #3c4260; background: #111418; color: #a8b3c2; }
+.appDark .studioStats strong { color: #c4bfff; }
+.appDark .studioSection { border-color: #303846; }
+.appDark .editorControlGrid label { color: #d7deea; }
+.appDark .editorControlGrid select,
+.appDark .colorControl { border-color: #3a4352; background: #111418; color: #f3f4f6; }
+.appDark .sizePreviewGrid article { border-color: #334155; background: #111418; }
+.appDark .sizePreviewTabs button { border-color: #3a4352; background: #111418; color: #d7deea; }
+.appDark .sizePreviewTabs button.active { background: #6d5dfc; color: #ffffff; }
+.appDark .devicePreviewStage { background: #111418; }
+.appDark .privacyNote { border-color: #166534; background: #10251a; color: #bbf7d0; }
+
+@media (max-width: 980px) {
+  .iconStudio { grid-template-columns: 1fr; }
+  .livePreviewPanel { position: static; }
+  .devicePreviewStage { grid-template-columns: repeat(3, 1fr); }
+  .watchPreview { grid-column: auto; flex-direction: column; }
+  .sizePreviewGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 700px) {
+  .iconStudioPage { width: min(100% - 24px, 1180px); }
+  .iconStudioHero { align-items: stretch; flex-direction: column; padding: 26px 22px; }
+  .studioStats { grid-template-columns: repeat(3, 1fr); flex-basis: auto; }
+  .studioStats span { align-items: center; flex-direction: column; gap: 2px; text-align: center; }
+  .studioMainColumn, .livePreviewPanel, .iconSizePreview { padding: 20px; }
+  .studioPlatformButtons, .editorControlGrid { grid-template-columns: 1fr; }
+  .devicePreviewStage { grid-template-columns: 1fr 1fr; }
+  .watchPreview { grid-column: 1 / -1; flex-direction: row; }
+  .sizePreviewGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .downloadDock { align-items: stretch; flex-direction: column; }
+  .downloadDock .iconDownloadButton { width: 100%; }
+}
+
+@media (max-width: 440px) {
+  .studioStats { grid-template-columns: 1fr; }
+  .devicePreviewStage { grid-template-columns: 1fr; }
+  .watchPreview { grid-column: auto; }
+  .sizePreviewGrid { grid-template-columns: 1fr; }
+  .studioUploadedIcon { grid-template-columns: 1fr; place-items: center; text-align: center; }
 }

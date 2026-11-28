@@ -3,7 +3,9 @@ import JSZip from "jszip";
 import { saveAs } from "file-saver";
 import {
   filterDeviceSizes,
+  getCategories,
   getCategory,
+  getDeviceName,
   getOutputPath,
   orientedSize
 } from "./deviceSizes";
@@ -25,7 +27,7 @@ function ScreenshotPage() {
   const [message, setMessage] = useState("");
   const [previewItems, setPreviewItems] = useState([]);
   const [showPreview, setShowPreview] = useState(false);
-  const [activeCategory, setActiveCategory] = useState("iPhone");
+  const [activeCategory, setActiveCategory] = useState("iPhone Dynamic Island");
 
   const selectedDeviceSizes = useMemo(
     () => filterDeviceSizes(downloadTarget),
@@ -34,11 +36,10 @@ function ScreenshotPage() {
 
   const totalOutputs = files.length * selectedDeviceSizes.length;
 
-  const availableCategories = useMemo(() => {
-    if (downloadTarget === "ios") return ["iPhone", "iPad"];
-    if (downloadTarget === "android") return ["Android Phone", "Android Tablet"];
-    return ["iPhone", "iPad", "Android Phone", "Android Tablet"];
-  }, [downloadTarget]);
+  const availableCategories = useMemo(
+    () => getCategories(selectedDeviceSizes),
+    [selectedDeviceSizes]
+  );
 
   useEffect(() => {
     return () => {
@@ -90,9 +91,9 @@ function ScreenshotPage() {
     resetPreview();
     setDownloadTarget(value);
 
-    if (value === "ios") setActiveCategory("iPhone");
+    if (value === "apple") setActiveCategory("iPhone Dynamic Island");
     else if (value === "android") setActiveCategory("Android Phone");
-    else setActiveCategory("iPhone");
+    else setActiveCategory("iPhone Dynamic Island");
   };
 
   const generatePreview = async () => {
@@ -126,7 +127,7 @@ function ScreenshotPage() {
           items.push({
             id: `${size.platform}-${size.device}-${size.folder}-${index}`,
             category: getCategory(size),
-            deviceName: `${size.device}${size.folder ? ` ${size.folder}` : ""}`,
+            deviceName: getDeviceName(size, outputSize),
             fileName: `Screenshot${index + 1}.jpg`,
             width: outputSize.width,
             height: outputSize.height,
@@ -180,7 +181,7 @@ function ScreenshotPage() {
             backgroundColor
           });
 
-          zip.file(getOutputPath(size, outputName), resizedBlob);
+          zip.file(getOutputPath(size, outputName, outputSize), resizedBlob);
 
           completed += 1;
           setProgress(Math.round((completed / totalOutputs) * 100));
@@ -188,8 +189,8 @@ function ScreenshotPage() {
       }
 
       const fileName =
-        downloadTarget === "ios"
-          ? "PhotoResized_iOS.zip"
+        downloadTarget === "apple"
+          ? "PhotoResized_Apple.zip"
           : downloadTarget === "android"
           ? "PhotoResized_Android.zip"
           : "PhotoResized_All.zip";
@@ -220,10 +221,10 @@ function ScreenshotPage() {
       <section className="card">
         <div className="heading">
           <div>
-            <p className="eyebrow">App Store + Google Play</p>
+            <p className="eyebrow">App Store 2026 + Google Play</p>
             <h1>Photo Resized Exporter</h1>
             <p className="subtitle">
-              Select iOS, Android or All. Only the selected platform folders
+              Select Apple, Android or All. Only the selected platform folders
               will be generated in the downloaded ZIP file.
             </p>
           </div>
@@ -234,7 +235,7 @@ function ScreenshotPage() {
           <span>Download Platform</span>
           <div className="platformOptions">
             {[
-              ["ios", "iOS"],
+              ["apple", "Apple"],
               ["android", "Android"],
               ["all", "All"]
             ].map(([value, label]) => (
@@ -291,8 +292,8 @@ function ScreenshotPage() {
               }}
               disabled={isProcessing || isPreviewing}
             >
-              <option value="contain">Full Photo - No Crop</option>
-              <option value="crop">Smart Crop - Fill Screen</option>
+              <option value="contain">Exact Fit - No Crop</option>
+              <option value="crop">Center Crop - Fill Screen</option>
             </select>
           </label>
 
@@ -332,14 +333,28 @@ function ScreenshotPage() {
         <div className="selectionSummary">
           <strong>
             Selected:{" "}
-            {downloadTarget === "ios"
-              ? "iOS only"
+            {downloadTarget === "apple"
+              ? "Apple only"
               : downloadTarget === "android"
               ? "Android only"
-              : "iOS + Android"}
+              : "Apple + Android"}
           </strong>
-          <span>{selectedDeviceSizes.length} device folders will be generated.</span>
+          <span>{selectedDeviceSizes.length} accepted-size folders will be generated.</span>
         </div>
+
+        {(downloadTarget === "apple" || downloadTarget === "all") && (
+          <div className="appleScreenshotNotice">
+            <strong>Latest Apple screenshot groups</strong>
+            <span>
+              Dynamic Island medium · iPhone Duo outer/inner · iPad 13-inch ·
+              Apple Watch Ultra/Series
+            </span>
+            <small>
+              Exact-size, high-quality resize. Apple Watch screenshots stay portrait
+              even when Landscape is selected.
+            </small>
+          </div>
+        )}
 
         <div className="actionRow">
           <button
@@ -398,8 +413,8 @@ function ScreenshotPage() {
             {isProcessing
               ? "Processing..."
               : `Download ${
-                  downloadTarget === "ios"
-                    ? "iOS"
+                  downloadTarget === "apple"
+                    ? "Apple"
                     : downloadTarget === "android"
                     ? "Android"
                     : "All"
