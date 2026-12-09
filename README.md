@@ -10,41 +10,45 @@ The icon generator provides a MakeAppIcon-style workflow with an original interf
 - Live Apple, Android, and Watch previews.
 - Crop/fit mode, background color, padding, zoom, and X/Y position controls.
 - Apple and Android targets can be selected independently.
-- One-click single-folder ZIP download with progress and validation.
+- One-click device-folder ZIP download with progress and validation.
 
-Selecting every target creates 64 validated files, including the normalized source icon and a machine-readable package manifest.
+Selecting every target creates 80 validated files using the same folder layout and filenames as the supplied reference package.
 
-### Single-folder output
+### Device-folder output
 
 ```text
-AppIcons/
-  apple-ios-Icon-iPhone-60@3x.png
-  apple-ios-Icon-iPad-83.5@2x.png
-  apple-ios-Icon-AppStore-1024.png
-  apple-ios-Contents.json
-  apple-macos-icon_16x16.png
-  apple-macos-icon_512x512@2x.png
-  apple-macos-Contents.json
-  apple-watchos-AppIcon-1024.png
-  apple-watchos-Contents.json
-  apple-iconcomposer-Shared-1024.png
-  apple-iconcomposer-Watch-1088.png
-  android-mipmap-mdpi-ic_launcher.png
-  android-mipmap-xxxhdpi-ic_launcher_foreground.png
-  android-mipmap-anydpi-v26-ic_launcher.xml
-  android-google-play-icon-512.png
-  source-icon-1024.png
-  package-manifest.json
-  ...all remaining files at this same level
+apple-devices/
+  AppIcon.appiconset/
+    Contents.json
+    icon-ios-20x20@2x.png
+    icon-ios-1024x1024.png
+    icon-mac-512x512@2x.png
+    icon-watchos-129x129@2x.png
+    ...all iOS, macOS, and watchOS files
+  Messages Icon.stickersiconset/
+    Contents.json
+    icon-iphone-60x45@3x.png
+    icon-ios-1024x768.png
+    ...all iMessage sticker icon files
+android/
+  drawable/ic_launcher_background.xml
+  mipmap-anydpi-v26/ic_launcher.xml
+  mipmap-anydpi-v26/ic_launcher_round.xml
+  mipmap-mdpi/
+    ic_launcher.png
+    ic_launcher_foreground.png
+    ic_launcher_round.png
+  ...hdpi, xhdpi, xxhdpi, and xxxhdpi folders
+  playstore-icon.png
 ```
 
-The ZIP contains only one `AppIcons` folder. It has no Apple, Android, Web, device, density, or asset-catalog subfolders. Platform and destination information is included in each unique filename.
+The ZIP has `apple-devices` and `android` at its root. Apple files are already grouped into Xcode asset-catalog folders, and Android files are grouped by resource density.
 
-Apple files include all iPhone, iPad, macOS, watchOS, and Icon Composer artwork sizes. A real layered `.icon` document must be saved using Apple's Icon Composer on macOS.
+Apple output contains 59 PNG files and two `Contents.json` files covering iOS, macOS, watchOS, and Messages sticker icons.
 
-Android files include the destination density in the filename. Adaptive foreground, monochrome, standard, and round launcher files are included. The 512 x 512 Google Play icon is checked against the 1 MB limit.
+Android output contains legacy, round, and adaptive foreground icons for all five density folders, two adaptive icon XML files, a background drawable, and a 512 x 512 Play Store icon checked against the 1 MB limit.
 
-Before download, the generator checks every PNG signature and exact pixel dimension, parses all generated JSON and XML, verifies the final file count, and writes the result to `AppIcons/package-manifest.json`.
+Before download, the generator checks every PNG signature and exact pixel dimension, parses all generated JSON and XML, verifies the final file count, and rejects files outside the expected Apple and Android roots.
 
 ## Apple App Store screenshot presets
 

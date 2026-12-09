@@ -2,26 +2,38 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import JSZip from "jszip";
+import {
+  APPLE_APP_ICON_SPECS,
+  APPLE_EXPORT_FILE_COUNT,
+  ANDROID_ADAPTIVE_SPECS,
+  ANDROID_EXPORT_FILE_COUNT,
+  ANDROID_LEGACY_SPECS,
+  MESSAGE_STICKER_ICON_SPECS
+} from "../src/iconSpecs.js";
 
 const DEBUG_URL = process.env.RESIZEKIT_DEBUG_URL || "http://127.0.0.1:9222";
-const EXPECTED_FILE_COUNT = 64;
+const EXPECTED_FILE_COUNT = APPLE_EXPORT_FILE_COUNT + ANDROID_EXPORT_FILE_COUNT;
 
-const requiredPaths = [
-  "AppIcons/apple-ios-Contents.json",
-  "AppIcons/apple-ios-Icon-iPhone-60@3x.png",
-  "AppIcons/apple-ios-Icon-iPad-83.5@2x.png",
-  "AppIcons/apple-ios-Icon-AppStore-1024.png",
-  "AppIcons/apple-macos-Contents.json",
-  "AppIcons/apple-watchos-Contents.json",
-  "AppIcons/apple-iconcomposer-Watch-1088.png",
-  "AppIcons/android-mipmap-anydpi-v26-ic_launcher.xml",
-  "AppIcons/android-mipmap-anydpi-v26-ic_launcher_round.xml",
-  "AppIcons/android-mipmap-xxxhdpi-ic_launcher.png",
-  "AppIcons/android-mipmap-xxxhdpi-ic_launcher_round.png",
-  "AppIcons/android-mipmap-xxxhdpi-ic_launcher_foreground.png",
-  "AppIcons/android-mipmap-xxxhdpi-ic_launcher_monochrome.png",
-  "AppIcons/android-google-play-icon-512.png",
-  "AppIcons/package-manifest.json"
+const expectedPaths = [
+  ...APPLE_APP_ICON_SPECS.map(
+    spec => `apple-devices/AppIcon.appiconset/${spec.filename}`
+  ),
+  "apple-devices/AppIcon.appiconset/Contents.json",
+  ...MESSAGE_STICKER_ICON_SPECS.map(
+    spec => `apple-devices/Messages Icon.stickersiconset/${spec.filename}`
+  ),
+  "apple-devices/Messages Icon.stickersiconset/Contents.json",
+  ...ANDROID_LEGACY_SPECS.flatMap(([folder]) => [
+    `android/${folder}/ic_launcher.png`,
+    `android/${folder}/ic_launcher_round.png`
+  ]),
+  ...ANDROID_ADAPTIVE_SPECS.map(
+    ([folder]) => `android/${folder}/ic_launcher_foreground.png`
+  ),
+  "android/drawable/ic_launcher_background.xml",
+  "android/mipmap-anydpi-v26/ic_launcher.xml",
+  "android/mipmap-anydpi-v26/ic_launcher_round.xml",
+  "android/playstore-icon.png"
 ];
 
 function pngDimensions(bytes) {
@@ -166,51 +178,52 @@ try {
     throw new Error(`Expected ${EXPECTED_FILE_COUNT} files, found ${files.length}.`);
   }
 
-  const nestedFiles = files.filter(entry =>
-    !entry.name.startsWith("AppIcons/") ||
-    entry.name.slice("AppIcons/".length).includes("/")
-  );
-  if (nestedFiles.length) {
-    throw new Error(`Found nested files: ${nestedFiles.map(item => item.name).join(", ")}`);
+  for (const expectedPath of expectedPaths) {
+    if (!archive.file(expectedPath)) throw new Error(`Missing ${expectedPath}`);
   }
-
-  for (const requiredPath of requiredPaths) {
-    if (!archive.file(requiredPath)) throw new Error(`Missing ${requiredPath}`);
+  const expectedPathSet = new Set(expectedPaths);
+  const unexpectedPaths = files.filter(entry => !expectedPathSet.has(entry.name));
+  if (unexpectedPaths.length) {
+    throw new Error(
+      `Unexpected files: ${unexpectedPaths.map(item => item.name).join(", ")}`
+    );
   }
 
   const dimensionChecks = [
-    ["AppIcons/apple-ios-Icon-iPhone-60@3x.png", 180],
-    ["AppIcons/apple-ios-Icon-AppStore-1024.png", 1024],
-    ["AppIcons/apple-iconcomposer-Watch-1088.png", 1088],
-    ["AppIcons/android-mipmap-xxxhdpi-ic_launcher_foreground.png", 432],
-    ["AppIcons/android-google-play-icon-512.png", 512]
+    ["apple-devices/AppIcon.appiconset/icon-ios-60x60@3x.png", 180, 180],
+    ["apple-devices/AppIcon.appiconset/icon-ios-1024x1024.png", 1024, 1024],
+    ["apple-devices/AppIcon.appiconset/icon-watchos-129x129@2x.png", 258, 258],
+    ["apple-devices/Messages Icon.stickersiconset/icon-ios-1024x768.png", 1024, 768],
+    ["android/mipmap-xxxhdpi/ic_launcher_foreground.png", 432, 432],
+    ["android/playstore-icon.png", 512, 512]
   ];
 
-  for (const [filePath, expected] of dimensionChecks) {
+  for (const [filePath, expectedWidth, expectedHeight] of dimensionChecks) {
     const dimensions = pngDimensions(await archive.file(filePath).async("uint8array"));
-    if (dimensions.width !== expected || dimensions.height !== expected) {
+    if (dimensions.width !== expectedWidth || dimensions.height !== expectedHeight) {
       throw new Error(`${filePath} has incorrect dimensions.`);
     }
   }
 
-  const manifest = JSON.parse(
-    await archive.file("AppIcons/package-manifest.json").async("string")
+  const appIconContents = JSON.parse(
+    await archive.file("apple-devices/AppIcon.appiconset/Contents.json").async("string")
   );
-  if (
-    !manifest.validated ||
-    manifest.layout !== "single-folder-flat" ||
-    manifest.fileCount !== EXPECTED_FILE_COUNT ||
-    manifest.pngAssets.length !== 53
-  ) {
-    throw new Error("Package manifest validation failed.");
+  const stickerContents = JSON.parse(
+    await archive.file("apple-devices/Messages Icon.stickersiconset/Contents.json").async("string")
+  );
+  if (appIconContents.images.length !== APPLE_APP_ICON_SPECS.length) {
+    throw new Error("AppIcon Contents.json entry count is incorrect.");
+  }
+  if (stickerContents.images.length !== MESSAGE_STICKER_ICON_SPECS.length) {
+    throw new Error("Messages Contents.json entry count is incorrect.");
   }
 
   console.log(JSON.stringify({
     passed: true,
     fileCount: files.length,
-    pngCount: manifest.pngAssets.length,
+    pngCount: files.filter(entry => entry.name.endsWith(".png")).length,
     checkedDimensions: dimensionChecks.length,
-    nestedFileCount: nestedFiles.length
+    unexpectedFileCount: unexpectedPaths.length
   }, null, 2));
 } finally {
   socket.close();
