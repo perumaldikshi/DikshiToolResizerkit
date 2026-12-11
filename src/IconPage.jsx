@@ -12,7 +12,11 @@ import {
   MESSAGE_STICKER_ICON_SPECS,
   PLATFORMS
 } from "./iconSpecs";
-import { createIconPng, loadImage } from "./imageUtils";
+import {
+  calculateIconGeometry,
+  createIconPng,
+  loadImage
+} from "./imageUtils";
 
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 
@@ -175,6 +179,22 @@ export default function IconPage() {
     positionY,
     ...overrides
   });
+
+  const previewGeometry = useMemo(() => {
+    if (!sourceInfo) return null;
+
+    return calculateIconGeometry({
+      sourceWidth: sourceInfo.width,
+      sourceHeight: sourceInfo.height,
+      targetWidth: 100,
+      targetHeight: 100,
+      paddingPercent: padding,
+      fit,
+      scalePercent,
+      positionX,
+      positionY
+    });
+  }, [sourceInfo, padding, fit, scalePercent, positionX, positionY]);
 
   const chooseFile = async picked => {
     if (!picked) return;
@@ -374,9 +394,10 @@ export default function IconPage() {
           src={preview}
           alt=""
           style={{
-            objectFit: fit,
-            padding: `${padding}%`,
-            transform: `translate(${positionX}%, ${positionY}%) scale(${scalePercent / 100})`
+            left: `${previewGeometry?.x ?? 0}%`,
+            top: `${previewGeometry?.y ?? 0}%`,
+            width: `${previewGeometry?.width ?? 100}%`,
+            height: `${previewGeometry?.height ?? 100}%`
           }}
         />
       )}
@@ -502,7 +523,7 @@ export default function IconPage() {
                 <span>Zoom <b>{scalePercent}%</b></span>
                 <input
                   type="range"
-                  min="80"
+                  min="50"
                   max="180"
                   value={scalePercent}
                   onChange={event => setScalePercent(Number(event.target.value))}

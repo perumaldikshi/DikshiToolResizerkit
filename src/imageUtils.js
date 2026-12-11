@@ -227,6 +227,42 @@ export async function resizeImage({
   return compressUnder5MB(canvas);
 }
 
+export function calculateIconGeometry({
+  sourceWidth,
+  sourceHeight,
+  targetWidth,
+  targetHeight,
+  paddingPercent = 0,
+  fit = "contain",
+  scalePercent = 100,
+  positionX = 0,
+  positionY = 0
+}) {
+  requirePositiveNumber(sourceWidth, "Source width");
+  requirePositiveNumber(sourceHeight, "Source height");
+  requirePositiveNumber(targetWidth, "Target width");
+  requirePositiveNumber(targetHeight, "Target height");
+
+  const safePadding = Math.max(0, Number(paddingPercent) || 0);
+  const padding = Math.min(targetWidth, targetHeight) * safePadding / 100;
+  const availableWidth = Math.max(1, targetWidth - padding * 2);
+  const availableHeight = Math.max(1, targetHeight - padding * 2);
+  const baseScale =
+    fit === "cover"
+      ? Math.max(availableWidth / sourceWidth, availableHeight / sourceHeight)
+      : Math.min(availableWidth / sourceWidth, availableHeight / sourceHeight);
+  const scale = baseScale * Math.max(0.1, (Number(scalePercent) || 0) / 100);
+  const width = sourceWidth * scale;
+  const height = sourceHeight * scale;
+
+  return {
+    x: (targetWidth - width) / 2 + (Number(positionX) || 0) / 100 * targetWidth,
+    y: (targetHeight - height) / 2 + (Number(positionY) || 0) / 100 * targetHeight,
+    width,
+    height
+  };
+}
+
 
 export async function createIconPng(
   file,
@@ -267,25 +303,24 @@ export async function createIconPng(
     context.fillRect(0, 0, width, height);
   }
 
-  const padding = Math.round(Math.min(width, height) * Number(paddingPercent) / 100);
-  const availableWidth = Math.max(1, width - padding * 2);
-  const availableHeight = Math.max(1, height - padding * 2);
-  const baseScale =
-    fit === "cover"
-      ? Math.max(availableWidth / image.width, availableHeight / image.height)
-      : Math.min(availableWidth / image.width, availableHeight / image.height);
-  const scale = baseScale * Math.max(0.1, Number(scalePercent) / 100);
-  const drawWidth = image.width * scale;
-  const drawHeight = image.height * scale;
-  const offsetX = (Number(positionX) / 100) * width;
-  const offsetY = (Number(positionY) / 100) * height;
+  const geometry = calculateIconGeometry({
+    sourceWidth: image.naturalWidth || image.width,
+    sourceHeight: image.naturalHeight || image.height,
+    targetWidth: width,
+    targetHeight: height,
+    paddingPercent,
+    fit,
+    scalePercent,
+    positionX,
+    positionY
+  });
 
   context.drawImage(
     image,
-    (width - drawWidth) / 2 + offsetX,
-    (height - drawHeight) / 2 + offsetY,
-    drawWidth,
-    drawHeight
+    geometry.x,
+    geometry.y,
+    geometry.width,
+    geometry.height
   );
 
   context.restore();
